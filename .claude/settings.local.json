@@ -2,6 +2,12 @@
   "hooks": {
     "PreToolUse": [
       {
+        "matcher": "Read",
+        "hooks": [
+          { "type": "command", "command": "node $PWD/hooks/read_hook.js" }
+        ]
+      },
+      {
         "matcher": "",
         "hooks": [
           {
