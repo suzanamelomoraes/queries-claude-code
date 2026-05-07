@@ -4,15 +4,9 @@
       {
         "matcher": "Read",
         "hooks": [
-          { "type": "command", "command": "node $PWD/hooks/read_hook.js" }
-        ]
-      },
-      {
-        "matcher": "",
-        "hooks": [
           {
             "type": "command",
-            "command": "true"
+            "command": "node $PWD/hooks/read_hook.js"
           }
         ]
       },
