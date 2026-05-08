@@ -132,3 +132,48 @@ Two inline hooks pipe every tool invocation through `jq` into `pre-log.json` and
 ### Configuration
 
 Hooks are wired up in `.claude/settings.local.json`. A clean reference version is checked in as `.claude/settings.example.json` — copy it to `settings.local.json` and adjust paths if you fork the project.
+
+---
+
+## The Claude Agent SDK
+
+Alongside hooks, this project also explores the **Claude Agent SDK** (`@anthropic-ai/claude-agent-sdk`, formerly published as `@anthropic-ai/claude-code`). The SDK is the programmatic counterpart to the Claude Code CLI: it lets you spawn a Claude agent from your own code, hand it a prompt, and stream back the messages it produces — including tool calls, tool results, and the final answer.
+
+### What it solves
+
+The CLI is great when a human is at the keyboard. The SDK is what you use when you want Claude to be one step inside _another_ program — for example, a script, a test harness, a CI job, or, as in this repo, a **hook** that needs Claude's judgment to make a decision. It gives you:
+
+- a `query({ prompt, options })` function that returns an async iterator of messages
+- fine-grained control over `allowedTools`, working directory, model, and other agent options
+- the same tool ecosystem the CLI uses (Read, Edit, Bash, etc.), gated by permission
+
+By default the SDK runs with **read-only** permissions — you must opt in to anything that mutates state, either by passing `allowedTools` to the call or by configuring `.claude/settings.json`.
+
+### `sdk.ts` in this project
+
+`sdk.ts` is a minimal example showing how to invoke the SDK directly:
+
+```ts
+import { query } from "@anthropic-ai/claude-agent-sdk";
+
+const prompt = "";
+
+for await (const message of query({
+  prompt,
+  options: {
+    allowedTools: ["Edit"],
+  },
+})) {
+  console.log(JSON.stringify(message, null, 2));
+}
+```
+
+It calls `query()` with an (empty) prompt and explicitly grants the `Edit` tool, then iterates over every message the agent emits and prints it as JSON. Fill in `prompt` with whatever task you want the agent to perform.
+
+Run it with:
+
+```bash
+npm run sdk
+```
+
+This is the same primitive used inside `hooks/query_hook.js`, where the SDK is called from a hook to launch a sub-agent that reviews proposed query changes for duplication — a good example of hooks and the SDK composing together.
